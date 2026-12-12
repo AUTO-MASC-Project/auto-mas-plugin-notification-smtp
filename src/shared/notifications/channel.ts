@@ -20,7 +20,9 @@ export function channelFeature<C extends Schema<any, EventConfig>>(options: {
   config: C
   prepare?(ctx: Context, config: ReturnType<C>): void
   available?(config: ReturnType<C>): string | undefined
-  send(config: ReturnType<C>, message: Notification, signal: AbortSignal): Promise<DeliveryOutcome>
+  /** Set when `send` accepts a recipient in `target` for real notifications, so accounts can name their own. Older hosts ignore it. */
+  routable?: boolean
+  send(config: ReturnType<C>, message: Notification, signal: AbortSignal, target?: string): Promise<DeliveryOutcome>
 }): Feature {
   const { id, name, description, config } = options
   return { id, name, description, component: { Config: config, inject: ['mas.notifications'], apply(ctx: Context, current: ReturnType<C>) {
@@ -28,10 +30,10 @@ export function channelFeature<C extends Schema<any, EventConfig>>(options: {
     options.prepare?.(ctx, current)
     const unavailable = options.available?.(current)
     notifications.register(ctx, { id, label: name, events: [...current.task ? ['task' as const] : [], ...current.community ? ['community' as const] : []],
-      failureOnly: current.failureOnly, send: (message, signal) => {
+      failureOnly: current.failureOnly, routable: options.routable, send: (message, signal, target) => {
         if (unavailable) throw new NotificationError(unavailable)
-        return options.send(current, message, signal)
-      } })
+        return options.send(current, message, signal, target)
+      } } as Parameters<NotificationService['register']>[1])
     ctx.inject(['mas.ui'], scope => {
       const action = `${id}.test`
       const components: Component[] = [

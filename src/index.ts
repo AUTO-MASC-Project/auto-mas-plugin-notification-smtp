@@ -20,7 +20,7 @@ function configError(config: ReturnType<typeof Config>) {
 
 export default function createFeature() {
   return channelFeature({ id: 'notification-smtp', name: 'SMTP 邮件通知', description: '通过 SMTP 服务器发送电子邮件', config: Config,
-    available: configError, async send(config, message, signal) {
+    available: configError, routable: true, async send(config, message, signal, target) {
       const host = config.host.trim()
       const transport = nodemailer.createTransport({
         host, port: config.port, secure: config.security === 'tls', requireTLS: config.security === 'starttls',
@@ -32,7 +32,7 @@ export default function createFeature() {
       const stop = () => transport.close()
       signal.addEventListener('abort', stop, { once: true })
       try {
-        const result = await transport.sendMail({ from: config.from.trim(), to: config.to.map(addr => addr.trim()).filter(Boolean),
+        const result = await transport.sendMail({ from: config.from.trim(), to: message.type === 'test' || !target ? config.to.map(addr => addr.trim()).filter(Boolean) : [target],
           subject: message.title.replace(/[\r\n]+/gu, ' '), text: message.text })
         if (!result.accepted.length) throw new NotificationError('SMTP 服务器未接受收件人')
         if (result.rejected.length) throw new NotificationError('SMTP 服务器拒绝了部分收件人')
