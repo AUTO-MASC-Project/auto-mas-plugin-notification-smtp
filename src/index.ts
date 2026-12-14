@@ -20,7 +20,8 @@ function configError(config: ReturnType<typeof Config>) {
 
 export default function createFeature() {
   return channelFeature({ id: 'notification-smtp', name: 'SMTP 邮件通知', description: '通过 SMTP 服务器发送电子邮件', config: Config,
-    available: configError, routable: true, async send(config, message, signal, target) {
+    available: configError, routable: true, target: { label: '收件邮箱', placeholder: '留空发给渠道配置的收件人' },
+    async send(config, message, signal, target) {
       const host = config.host.trim()
       const transport = nodemailer.createTransport({
         host, port: config.port, secure: config.security === 'tls', requireTLS: config.security === 'starttls',

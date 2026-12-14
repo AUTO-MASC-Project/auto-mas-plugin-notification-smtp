@@ -22,6 +22,8 @@ export function channelFeature<C extends Schema<any, EventConfig>>(options: {
   available?(config: ReturnType<C>): string | undefined
   /** Set when `send` accepts a recipient in `target` for real notifications, so accounts can name their own. Older hosts ignore it. */
   routable?: boolean
+  /** What `target` means for this channel, for example a mailbox. Shown where a recipient is picked, such as the workflow notification block. Older hosts ignore it. */
+  target?: { label: string; placeholder?: string; required?: boolean }
   send(config: ReturnType<C>, message: Notification, signal: AbortSignal, target?: string): Promise<DeliveryOutcome>
 }): Feature {
   const { id, name, description, config } = options
@@ -30,7 +32,7 @@ export function channelFeature<C extends Schema<any, EventConfig>>(options: {
     options.prepare?.(ctx, current)
     const unavailable = options.available?.(current)
     notifications.register(ctx, { id, label: name, events: [...current.task ? ['task' as const] : [], ...current.community ? ['community' as const] : []],
-      failureOnly: current.failureOnly, routable: options.routable, send: (message, signal, target) => {
+      failureOnly: current.failureOnly, routable: options.routable, target: options.target, send: (message, signal, target) => {
         if (unavailable) throw new NotificationError(unavailable)
         return options.send(current, message, signal, target)
       } } as Parameters<NotificationService['register']>[1])
