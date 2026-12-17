@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
 import { Schema } from '@auto-mas/plugin-sdk/server/schema'
-import { channelFeature, eventFields } from './shared/notifications/channel.ts'
+import { channelFeature } from '@auto-mas/plugin-sdk/server/notifications/channel'
 import { NotificationError } from '@auto-mas/plugin-sdk/server/notifications/service'
 
 const Config = Schema.object({
@@ -11,7 +11,6 @@ const Config = Schema.object({
   password: Schema.string().role('secret').default('').description('SMTP 密码或授权码'),
   from: Schema.string().required().description('发件人邮箱'),
   to: Schema.array(Schema.string().min(1).required()).min(1).required().description('收件人邮箱'),
-  ...eventFields,
 })
 
 function configError(config: ReturnType<typeof Config>) {
@@ -20,8 +19,9 @@ function configError(config: ReturnType<typeof Config>) {
 
 export default function createFeature() {
   return channelFeature({ id: 'notification-smtp', name: 'SMTP 邮件通知', description: '通过 SMTP 服务器发送电子邮件', config: Config,
-    available: configError, routable: true, target: { label: '收件邮箱', placeholder: '留空发给渠道配置的收件人' },
-    async send(config, message, signal, target) {
+    available: configError, capabilities: { format: 'text', images: true },
+    recipient: { label: '收件邮箱', placeholder: '留空发给渠道配置的收件人', pattern: '[^\\s@,;]+@[^\\s@,;]+', patternHint: '形如 name@example.com' },
+    async send(config, message, { signal, recipient }) {
       const host = config.host.trim()
       const transport = nodemailer.createTransport({
         host, port: config.port, secure: config.security === 'tls', requireTLS: config.security === 'starttls',
@@ -33,8 +33,9 @@ export default function createFeature() {
       const stop = () => transport.close()
       signal.addEventListener('abort', stop, { once: true })
       try {
-        const result = await transport.sendMail({ from: config.from.trim(), to: message.type === 'test' || !target ? config.to.map(addr => addr.trim()).filter(Boolean) : [target],
-          subject: message.title.replace(/[\r\n]+/gu, ' '), text: message.text })
+        const to = recipient ? [recipient.trim()] : config.to.map(addr => addr.trim()).filter(Boolean)
+        const result = await transport.sendMail({ from: config.from.trim(), to, subject: message.title.replace(/[\r\n]+/gu, ' '), text: message.text,
+          attachments: message.images.map(image => ({ filename: image.name, content: Buffer.from(image.data), contentType: image.mime })) })
         if (!result.accepted.length) throw new NotificationError('SMTP 服务器未接受收件人')
         if (result.rejected.length) throw new NotificationError('SMTP 服务器拒绝了部分收件人')
         return 'submitted'
