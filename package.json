@@ -65,7 +65,6 @@
     }
   },
   "dependencies": {
-    "jsonc-parser": "3.3.1",
     "nodemailer": "10.6.1"
   }
 }
