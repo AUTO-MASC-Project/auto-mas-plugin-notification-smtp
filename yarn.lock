@@ -9,7 +9,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@auto-mas/auto-mas-plugin-notification-smtp@workspace:."
   dependencies:
-    "@auto-mas/plugin-sdk": "npm:0.4.0"
+    "@auto-mas/plugin-sdk": "npm:0.4.2"
     "@types/node": "npm:24.19.2"
     "@types/nodemailer": "npm:8.0.2"
     cordis: "npm:4.0.0-rc.13"
@@ -17,8 +17,8 @@ __metadata:
     schemastery: "npm:3.18.0"
     typescript: "npm:6.0.2"
   peerDependencies:
-    "@auto-mas/plugin-sdk": ~0.4.0
-    "@auto-mas/runtime": ^0.14.0
+    "@auto-mas/plugin-sdk": ~0.4.2
+    "@auto-mas/runtime": ^0.14.2
     cordis: 4.0.0-rc.13
     schemastery: ~3.18.0
   peerDependenciesMeta:
@@ -27,9 +27,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@auto-mas/plugin-sdk@npm:0.4.0":
-  version: 0.4.0
-  resolution: "@auto-mas/plugin-sdk@npm:0.4.0"
+"@auto-mas/plugin-sdk@npm:0.4.2":
+  version: 0.4.2
+  resolution: "@auto-mas/plugin-sdk@npm:0.4.2"
   dependencies:
     tar: "npm:7.5.23"
     unzipper: "npm:0.12.5"
@@ -49,7 +49,7 @@ __metadata:
       optional: true
     vue:
       optional: true
-  checksum: 10c0/1fb4a2fef3572435bca890cba3e5762ebaab0c389bac9bc56ac7fed879283bb7b788ff8053bd6b9b80fb6a1127a2925e82099319eee3ef4fd574e7afc69b802e
+  checksum: 10c0/3e4c1d7e64e45d7e98c2638733e6f2ffa84c8dbc80745b8bd6a108357f329d846cd4f578376f0dc3d098acf142020a2c76f356763404faec55e7568b47347594
   languageName: node
   linkType: hard
 
